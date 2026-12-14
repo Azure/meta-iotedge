@@ -12,12 +12,13 @@ function git(cwd, ...args) {
 }
 function validatePlans(plans) {
   const version = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$/;
-  if (!Array.isArray(plans) || plans.length !== 2 || new Set(plans.map(p => p?.line)).size !== 2 || plans.some(p =>
+  const templates = { '1.5': ['scarthgap', 'kirkstone'], '1.6': ['wrynose', 'scarthgap-1.6'] };
+  if (!Array.isArray(plans) || plans.length === 0 || new Set(plans.map(p => p?.line)).size !== plans.length || plans.some(p =>
     !p || !['1.5', '1.6'].includes(p.line) || typeof p.needs_update !== 'boolean' ||
     !['none', 'significant', 'docker-only'].includes(p.update_type) ||
     !['release_version', 'daemon_version', 'iis_version', 'current_release'].every(k => typeof p[k] === 'string' && version.test(p[k]) && p[k].startsWith(`${p.line}.`)) ||
-    !(p.line === '1.5' ? ['scarthgap', 'kirkstone'] : ['wrynose', 'scarthgap-1.6']).includes(p.template)
-  )) throw new Error('Invalid upstream plans: require exactly both maintained LTS lines and validated versions/templates');
+    !templates[p.line].includes(p.template)
+  )) throw new Error('Invalid upstream plans: require maintained LTS lines and validated versions/templates');
   return plans;
 }
 async function ensureLabels(github, repo, names) {
@@ -47,7 +48,7 @@ async function publish({ github, context, plans, expectedBase, cwd = process.cwd
   const ref = `refs/heads/${BRANCH}`;
   git(cwd, 'fetch', '--no-tags', 'origin', `refs/heads/${base}`);
   const baseSha = git(cwd, 'rev-parse', 'FETCH_HEAD');
-  if (expectedBase && expectedBase !== baseSha) throw new Error('Default branch changed after detection; rerun to refresh both LTS plans');
+  if (expectedBase && expectedBase !== baseSha) throw new Error('Default branch changed after detection; rerun to refresh the maintained LTS plans');
   const observed = git(cwd, 'ls-remote', '--heads', 'origin', ref).split(/\s/)[0];
   if (observed) git(cwd, 'fetch', '--no-tags', 'origin', ref);
   const open = await github.paginate(github.rest.pulls.list, { ...repo, state: 'open', head: `${repo.owner}:${BRANCH}`, base, per_page: 100 });

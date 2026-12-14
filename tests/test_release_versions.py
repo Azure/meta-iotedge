@@ -242,6 +242,19 @@ class ReleaseVersionsTests(unittest.TestCase):
         self.assertEqual(plans[1]["update_type"], "docker-only")
         self.assertFalse(plans[1]["needs_update"])
 
+    def test_detector_accepts_a_single_remaining_lts_plan(self):
+        data = json.loads(FIXTURE.read_text())
+        data["channels"] = [
+            channel for channel in data["channels"]
+            if not (channel["name"] == "lts" and len(channel["products"]) > 0)
+        ]
+        lts = {"name": "lts", "products": [data["channels"][0]["products"][0]]}
+        data["channels"].append(lts)
+        result = self.detector(data)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plans = json.loads(result.stdout)
+        self.assertEqual([p["line"] for p in plans], ["1.6"])
+
     def test_detector_does_not_replan_an_already_current_source_pair(self):
         result = self.detector(current_edge="1.6.4")
         self.assertEqual(result.returncode, 0, result.stderr)
