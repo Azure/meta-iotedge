@@ -43,9 +43,14 @@ const context = { repo: { owner: 'owner', repo: 'repo' } };
 const ref = 'refs/heads/automation/upstream-update';
 test('rejects incomplete, duplicate or hostile plans before git or API side effects', async () => {
   const { publish } = require(helper);
-  for (const bad of [plans().slice(0, 1), [...plans(), plans()[0]], plans().map(p => ({ ...p, release_version: '1.6.1; touch /x' })), plans().map(p => ({ ...p, needs_update: 'false' }))]) {
+  for (const bad of [[], [...plans(), plans()[0]], plans().map(p => ({ ...p, release_version: '1.6.1; touch /x' })), plans().map(p => ({ ...p, needs_update: 'false' }))]) {
     await assert.rejects(publish({ github: {}, context, plans: bad, cwd: '/not-a-repo' }), /Invalid upstream plans/);
   }
+});
+test('accepts the currently maintained single LTS plan', () => {
+  const { validatePlans } = require(helper);
+  const single = plans()[1];
+  assert.deepEqual(validatePlans([single]), [single]);
 });
 test('reconciles a duplicate-create race by exact owner head and base', async t => {
   const f = fixture(t), a = api();

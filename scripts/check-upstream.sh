@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check both maintained upstream LTS products. No repository writes.
+# Check maintained upstream LTS products. No repository writes.
 # --plans-json: list of plans, newest supported line first. Each contains
 # release_version, daemon_version, iis_version, template, line, update_type,
 # needs_update, current_release, current_recipe, current_iis, is_significant.
@@ -15,6 +15,6 @@ case "$MODE" in
     *) echo "Unknown argument: $MODE" >&2; exit 1 ;;
 esac
 [[ $# -le 1 ]] || { echo "Too many arguments" >&2; exit 1; }
-echo "Fetching product-versions.json (both supported LTS products)..." >&2
+echo "Fetching product-versions.json (maintained LTS products)..." >&2
 curl -fsSL "https://raw.githubusercontent.com/Azure/azure-iotedge/main/product-versions.json" |
     python3 "${SCRIPT_DIR}/release_versions.py" plans "$REPO_ROOT" "$MODE"

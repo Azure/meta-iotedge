@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# One combined branch, including both maintained LTS plans. Retain the legacy
+# One combined branch, including all maintained LTS plans. Retain the legacy
 # branch for migration; never race two matrix jobs overwriting that branch.
 concurrency:
   group: watch-upstream-publication
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   check-upstream:
-    name: Check both maintained LTS releases
+    name: Check maintained LTS releases
     runs-on: ubuntu-22.04
     permissions:
       contents: read
@@ -81,7 +81,7 @@ jobs:
       # unattended CI or bypass action policy by unpinning actions.
 
   notify-docker-only:
-    name: Notify Docker-only releases on both lines
+    name: Notify Docker-only releases on maintained lines
     needs: check-upstream
     runs-on: ubuntu-22.04
     permissions:
